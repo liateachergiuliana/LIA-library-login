@@ -1,0 +1,95 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LIA Library - Staff Login</title>
+
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f1f5f4;
+      color: #153b49;
+      margin: 0;
+    }
+
+    header {
+      background: #153b49;
+      color: white;
+      padding: 22px;
+      text-align: center;
+    }
+
+    main {
+      max-width: 420px;
+      margin: 40px auto;
+      padding: 25px;
+      background: white;
+      border-radius: 12px;
+      text-align: center;
+    }
+
+    #status {
+      margin-top: 25px;
+      padding: 15px;
+      background: #e8f2ef;
+      border-radius: 8px;
+    }
+
+    .g_id_signin {
+      display: flex;
+      justify-content: center;
+      margin-top: 25px;
+    }
+  </style>
+
+  <script>
+    function handleCredentialResponse(response) {
+      document.getElementById("status").textContent =
+        response.credential
+        ? "GOOGLE SIGN-IN RESPONSE RECEIVED"
+        : "SIGN-IN FAILED";
+    }
+  </script>
+</head>
+
+<body>
+
+<header>
+  <h1>LIA Library</h1>
+  <p>Staff Access - Login Test</p>
+</header>
+
+<main>
+  <h2>Welcome / Benvenuti</h2>
+
+  <p>Sign in with your Google account.</p>
+  <p>Accedi con il tuo account Google.</p>
+
+  <div id="g_id_onload"
+       data-client_id="614710228689-531d2p189e6s8a03e6rr8v85k6sj79ml.apps.googleusercontent.com"
+       data-callback="handleCredentialResponse"
+       data-auto_prompt="false">
+  </div>
+
+  <div class="g_id_signin"
+       data-type="standard"
+       data-size="large"
+       data-theme="outline"
+       data-text="signin_with"
+       data-shape="rectangular">
+  </div>
+
+  <div id="status">
+    Waiting for Google sign-in...
+  </div>
+
+  <p>This is a login test only.</p>
+  <p>No library data is accessed.</p>
+</main>
+
+</body>
+</html>
