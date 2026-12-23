@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -37,6 +36,7 @@
       padding: 15px;
       background: #e8f2ef;
       border-radius: 8px;
+      overflow-wrap: anywhere;
     }
 
     .g_id_signin {
@@ -47,11 +47,63 @@
   </style>
 
   <script>
-    function handleCredentialResponse(response) {
-      document.getElementById("status").textContent =
-        response.credential
-        ? "GOOGLE SIGN-IN RESPONSE RECEIVED"
-        : "SIGN-IN FAILED";
+    const AUTH_URL =
+      "https://script.google.com/macros/s/AKfycbxage_KtvsAvssgY-0LSDXwwJwXYhvR5GfUoS-ob8V9i7Sgni96gxNOz8AdMj0UlwRq/exec";
+
+    function showStatus(message, colour) {
+      const status = document.getElementById("status");
+      status.textContent = message;
+      status.style.background = colour;
+    }
+
+    async function handleCredentialResponse(response) {
+      if (!response.credential) {
+        showStatus("SIGN-IN FAILED", "#fce8e6");
+        return;
+      }
+
+      showStatus(
+        "VERIFYING GOOGLE IDENTITY...",
+        "#fff4d6"
+      );
+
+      try {
+        const result = await fetch(AUTH_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "text/plain;charset=UTF-8"
+          },
+          body: JSON.stringify({
+            credential: response.credential
+          }),
+          redirect: "follow",
+          credentials: "omit"
+        });
+
+        if (!result.ok) {
+          throw new Error("HTTP " + result.status);
+        }
+
+        const data = await result.json();
+
+        if (data.success === true) {
+          showStatus(
+            "ACCESS GRANTED / ACCESSO AUTORIZZATO",
+            "#d9efdf"
+          );
+        } else {
+          showStatus(
+            data.message || "ACCESS DENIED",
+            "#fce8e6"
+          );
+        }
+
+      } catch (error) {
+        showStatus(
+          "CONNECTION FAILED / CONNESSIONE NON RIUSCITA",
+          "#fce8e6"
+        );
+      }
     }
   </script>
 </head>
@@ -60,7 +112,7 @@
 
 <header>
   <h1>LIA Library</h1>
-  <p>Staff Access - Login Test</p>
+  <p>Staff Access - Verification Test 2</p>
 </header>
 
 <main>
@@ -83,11 +135,11 @@
        data-shape="rectangular">
   </div>
 
-  <div id="status">
+  <div id="status" role="status">
     Waiting for Google sign-in...
   </div>
 
-  <p>This is a login test only.</p>
+  <p>This is an authentication test only.</p>
   <p>No library data is accessed.</p>
 </main>
 
