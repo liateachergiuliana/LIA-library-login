@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -36,7 +37,6 @@
       padding: 15px;
       background: #e8f2ef;
       border-radius: 8px;
-      overflow-wrap: anywhere;
     }
 
     .g_id_signin {
@@ -47,63 +47,33 @@
   </style>
 
   <script>
-    const AUTH_URL =
-      "https://script.google.com/macros/s/AKfycbxage_KtvsAvssgY-0LSDXwwJwXYhvR5GfUoS-ob8V9i7Sgni96gxNOz8AdMj0UlwRq/exec";
-
-    function showStatus(message, colour) {
+    function handleCredentialResponse(response) {
       const status = document.getElementById("status");
-      status.textContent = message;
-      status.style.background = colour;
-    }
 
-    async function handleCredentialResponse(response) {
       if (!response.credential) {
-        showStatus("SIGN-IN FAILED", "#fce8e6");
+        status.textContent = "SIGN-IN FAILED";
         return;
       }
 
-      showStatus(
-        "VERIFYING GOOGLE IDENTITY...",
-        "#fff4d6"
-      );
+      status.textContent =
+        "VERIFYING IDENTITY / VERIFICA IN CORSO";
 
-      try {
-        const result = await fetch(AUTH_URL, {
-          method: "POST",
-          headers: {
-            "Content-Type": "text/plain;charset=UTF-8"
-          },
-          body: JSON.stringify({
-            credential: response.credential
-          }),
-          redirect: "follow",
-          credentials: "omit"
-        });
+      const form = document.createElement("form");
 
-        if (!result.ok) {
-          throw new Error("HTTP " + result.status);
-        }
+      form.method = "POST";
+      form.action =
+        "https://script.google.com/macros/s/AKfycbxage_KtvsAvssgY-0LSDXwwJwXYhvR5GfUoS-ob8V9i7Sgni96gxNOz8AdMj0UlwRq/exec";
 
-        const data = await result.json();
+      const credential = document.createElement("input");
 
-        if (data.success === true) {
-          showStatus(
-            "ACCESS GRANTED / ACCESSO AUTORIZZATO",
-            "#d9efdf"
-          );
-        } else {
-          showStatus(
-            data.message || "ACCESS DENIED",
-            "#fce8e6"
-          );
-        }
+      credential.type = "hidden";
+      credential.name = "credential";
+      credential.value = response.credential;
 
-      } catch (error) {
-        showStatus(
-          "CONNECTION FAILED / CONNESSIONE NON RIUSCITA",
-          "#fce8e6"
-        );
-      }
+      form.appendChild(credential);
+      document.body.appendChild(form);
+
+      form.submit();
     }
   </script>
 </head>
@@ -112,7 +82,7 @@
 
 <header>
   <h1>LIA Library</h1>
-  <p>Staff Access - Verification Test 2</p>
+  <p>Staff Access - Login Test V3</p>
 </header>
 
 <main>
@@ -135,7 +105,7 @@
        data-shape="rectangular">
   </div>
 
-  <div id="status" role="status">
+  <div id="status">
     Waiting for Google sign-in...
   </div>
 
